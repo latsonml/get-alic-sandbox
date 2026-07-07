@@ -29,6 +29,10 @@ export const metadata: Metadata = {
   title: { default: 'Alic — Cash flow, handled', template: '%s · Alic' },
   description:
     'Know your runway, always. Alic forecasts your cash, chases your invoices, and reconciles your merchant cash advances.',
+  icons: {
+    icon: [{ url: '/favicon.png', type: 'image/png', sizes: '64x64' }],
+    apple: '/favicon.png',
+  },
 };
 
 export default function RootLayout({
