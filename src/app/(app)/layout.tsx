@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getOnboardingGate, getOrgContext } from '@/lib/data/context';
 import { OnboardingOverlay } from '@/components/onboarding/onboarding-overlay';
 import { DashboardSkeleton } from '@/components/onboarding/dashboard-skeleton';
+import { PostHogOrgSync } from '@/components/analytics/posthog-org-sync';
 import { Sidebar } from '@/components/shell/sidebar';
 import { Topbar, type TopbarNotification } from '@/components/shell/topbar';
 
@@ -72,6 +73,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!gate.onboardingComplete) {
     return (
       <Suspense fallback={<DashboardSkeleton />}>
+        <PostHogOrgSync orgId={gate.orgId} orgName={gate.orgName} />
         <OnboardingOverlay
           user={gate.user}
           orgId={gate.orgId}
@@ -100,6 +102,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-screen bg-white lg:pl-60">
+      <PostHogOrgSync orgId={org.id} orgName={org.name} />
       <Sidebar />
       <Topbar
         orgName={org.name}
