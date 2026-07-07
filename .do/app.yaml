@@ -1,0 +1,40 @@
+# DigitalOcean App Platform — Web Service (Node.js)
+#
+# This app uses Next.js SSR, API routes, and Supabase auth middleware.
+# Deploy as a Web Service, not a Static Site. Direct URLs (/login, /dashboard,
+# /login/forgot-password, etc.) are handled by the Next.js server — no SPA
+# fallback or _redirects file is required.
+#
+# Setup: App Platform → Create App → GitHub → latsonml/get-alic-sandbox
+# Or: doctl apps create --spec .do/app.yaml
+
+name: get-alic-sandbox
+region: nyc
+
+services:
+  - name: web
+    github:
+      repo: latsonml/get-alic-sandbox
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    http_port: 8080
+    build_command: npm ci && npm run build
+    run_command: npm start
+    health_check:
+      http_path: /login
+      initial_delay_seconds: 30
+      period_seconds: 30
+      timeout_seconds: 5
+      success_threshold: 1
+      failure_threshold: 3
+    envs:
+      - key: NODE_ENV
+        value: production
+        scope: RUN_AND_BUILD_TIME
+      # Set remaining secrets in the DO dashboard (see .env.example):
+      # NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_SUPABASE_URL,
+      # NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SECRET_KEY, etc.

@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* ── Alic design tokens ──────────────────────────────────────────────────────
+   Brand palette from getalic.com. Money always renders in tabular figures.  */
+@theme {
+  /* brand */
+  --color-brand: #29f197;
+  --color-brand-soft: #a4f7d2;
+  --color-accent-pink: #df8be0;
+
+  /* neutrals */
+  --color-ink: #161515;
+  --color-ink-muted: #555151;
+  --color-stroke: #eeeaea;
+  --color-offwhite: #f8f7f7;
+
+  /* semantic */
+  --color-warning: #d97706; /* amber */
+  --color-danger: #e11d48; /* rose — below-buffer / destructive */
+
+  /* type — Archivo is the brand sans used on the / auth routes */
+  --font-sans: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-brand: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+}
+
+body {
+  background-color: var(--color-offwhite);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Alic wordmark (from getalic-platform) */
+.alic-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.alic-brand-mark {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.05em;
+  color: var(--color-ink);
+}
+
+.alic-brand-mark sup {
+  font-size: 10px;
+  font-weight: 500;
+  vertical-align: super;
+}
+
+.alic-brand-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  color: var(--color-ink);
+}
+
+/* money */
+.money {
+  font-variant-numeric: tabular-nums;
+}
+
+/* respect reduced motion globally: non-essential animation off */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

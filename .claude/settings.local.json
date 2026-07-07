@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Read(//private/tmp/**)",
+      "Bash(rm -rf alic-scaffold)",
+      "Bash(npx --yes create-next-app@latest alic-scaffold --typescript --tailwind --app --src-dir --import-alias \"@/*\" --no-eslint --no-turbopack --use-npm --skip-install)",
+      "Bash(rm -rf /tmp/alic-scaffold/.git)",
+      "Bash(rsync -a /tmp/alic-scaffold/ /Users/deepwork/Desktop/get-alic-sandbox/)",
+      "Bash(sed -i '' 's/\"name\": \"alic-scaffold\"/\"name\": \"alic\"/' package.json)",
+      "Bash(npm install *)",
+      "Bash(openssl rand *)",
+      "Bash(sed -i '' 's|CREDENTIALS_ENCRYPTION_KEY=REPLACE_ME|CREDENTIALS_ENCRYPTION_KEY=__TRACKED_VAR__|' .env.local)",
+      "Bash(supabase db *)",
+      "Bash(npm pkg *)",
+      "Bash(npx vitest *)",
+      "Bash(npx tsc *)",
+      "Bash(echo \"tsc exit: $?\")",
+      "Bash(npm run *)",
+      "Bash(node *)",
+      "Bash(supabase migration *)",
+      "Bash(supabase secrets *)",
+      "Bash(supabase functions *)",
+      "Bash(echo \"tsc: $?\")",
+      "Bash(curl -s -o /dev/null -w \"dev server: %{http_code}\\\\n\" http://localhost:3000/login)",
+      "Bash(curl -s -o /dev/null -w \"dev: %{http_code}\\\\n\" http://localhost:3000/login)",
+      "Bash(curl -s -o /dev/null -w \"dev: %{http_code}\\\\n\" --max-time 10 http://localhost:3000/login)",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(curl -s -o /dev/null -w \"dev: %{http_code}\\\\n\" --max-time 15 http://localhost:3000/login)",
+      "Bash(cd *)"
+    ]
+  }
+}
