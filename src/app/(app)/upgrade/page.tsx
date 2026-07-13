@@ -1,5 +1,9 @@
 import { getOrgContext } from '@/lib/data/context';
-import { PLANS, PLAN_ORDER } from '../../../../supabase/functions/_shared/plans.ts';
+import {
+  FREE_PLAN_DISPLAY,
+  PLANS,
+  PLAN_ORDER,
+} from '../../../../supabase/functions/_shared/plans.ts';
 import { PageHeader } from '@/components/page-header';
 import { PlanCards } from './plan-cards';
 
@@ -11,11 +15,12 @@ export default async function UpgradePage() {
   return (
     <div>
       <PageHeader
-        title="Connect your real accounts"
-        description="Live integrations — Plaid, QuickBooks, Heron — carry real per-account costs, so they unlock with a paid plan. No free trial, no surprises: you've already seen the whole product in Demo Mode."
+        title="Collect faster with automated chasing"
+        description="Forecasting and your live receivables are free. Upgrade to unlock A/R chase sequences, scenario modeling, and MCA reconciliation — cancel anytime."
       />
 
       <PlanCards
+        freePlan={FREE_PLAN_DISPLAY}
         plans={PLAN_ORDER.map((id) => ({
           id,
           name: PLANS[id].name,
@@ -31,7 +36,7 @@ export default async function UpgradePage() {
 
       <p className="mt-8 text-center text-xs text-ink-muted">
         Checkout is handled securely by Stripe. Your access updates automatically within moments of
-        payment — then head to Settings to connect your accounts.
+        payment.
       </p>
     </div>
   );

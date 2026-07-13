@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEMO_ENTITLEMENTS,
+  FREE_ENTITLEMENTS,
   DUNNING_GRACE_DAYS,
   canAddMcaPosition,
   entitlementsFromRow,
@@ -87,37 +87,42 @@ describe('resolveEntitlements — plan × feature matrix (active subscriptions)'
   }
 });
 
-describe('resolveEntitlements — demo (pre-purchase)', () => {
-  it('no subscription at all → demo', () => {
+describe('resolveEntitlements — free (default, no subscription)', () => {
+  it('no subscription at all → free', () => {
     const ent = resolveEntitlements(null, NOW);
-    expect(ent).toEqual(DEMO_ENTITLEMENTS);
+    expect(ent).toEqual(FREE_ENTITLEMENTS);
   });
 
-  it('demo explores everything but cannot connect live integrations', () => {
+  it('free gets forecasting + live integrations, but chase and paid modules locked', () => {
     const ent = resolveEntitlements(undefined, NOW);
-    expect(ent.state).toBe('demo');
+    expect(ent.plan).toBe('free');
+    expect(ent.state).toBe('free');
     expect(ent.forecasting).toBe(true);
-    expect(ent.scenarios).toBe(true);
-    expect(ent.mcaReconciliation).toBe(true);
-    expect(ent.mcaPositionsLimit).toBe(1); // the seeded demo position
-    expect(ent.integrationsEnabled).toBe(false);
+    expect(ent.integrationsEnabled).toBe(true);
+    expect(ent.arChase).toBe(false);
+    expect(ent.apPush).toBe(false);
+    expect(ent.financing).toBe(false);
+    expect(ent.scenarios).toBe(false);
+    expect(ent.mcaReconciliation).toBe(false);
+    expect(ent.mcaPositionsLimit).toBe(0);
     expect(ent.readOnly).toBe(false);
   });
 
   for (const status of ['canceled', 'incomplete', 'incomplete_expired', 'paused'] as const) {
-    it(`status "${status}" grants no paid access → demo`, () => {
+    it(`status "${status}" grants no paid access → free`, () => {
       const ent = resolveEntitlements({ ...activeSub('premium'), status }, NOW);
-      expect(ent.plan).toBe('demo');
-      expect(ent.integrationsEnabled).toBe(false);
+      expect(ent.plan).toBe('free');
+      expect(ent.arChase).toBe(false);
+      expect(ent.integrationsEnabled).toBe(true);
     });
   }
 
-  it('subscription row without a plan → demo', () => {
+  it('subscription row without a plan → free', () => {
     const ent = resolveEntitlements(
       { plan: null, status: 'active', currentPeriodEnd: null },
       NOW,
     );
-    expect(ent.plan).toBe('demo');
+    expect(ent.plan).toBe('free');
   });
 });
 
@@ -198,11 +203,10 @@ describe('canAddMcaPosition — limit gating', () => {
     expect(canAddMcaPosition(ent, 500).allowed).toBe(true);
   });
 
-  it('demo: allows the single demo position only', () => {
-    expect(canAddMcaPosition(DEMO_ENTITLEMENTS, 0).allowed).toBe(true);
-    expect(canAddMcaPosition(DEMO_ENTITLEMENTS, 1)).toEqual({
+  it('free: MCA reconciliation is feature-locked', () => {
+    expect(canAddMcaPosition(FREE_ENTITLEMENTS, 0)).toEqual({
       allowed: false,
-      reason: 'limit_reached',
+      reason: 'feature_locked',
     });
   });
 

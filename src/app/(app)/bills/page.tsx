@@ -1,10 +1,13 @@
+import Link from 'next/link';
 import { Receipt } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { getOrgContext } from '@/lib/data/context';
+import { cn } from '@/lib/utils';
 import { FadeIn } from '@/components/motion/fade-in';
 import { AnimatedMoney } from '@/components/motion/animated-money';
 import { PageHeader } from '@/components/page-header';
 import { EmptyState } from '@/components/empty-state';
+import { buttonVariants } from '@/components/ui/button';
 import { BillsTable, type BillRow } from './bills-table';
 
 export const metadata = { title: 'Bills' };
@@ -25,8 +28,8 @@ export default async function BillsPage() {
         icon={Receipt}
         title="Connect QuickBooks to see your bills"
         body="Plan outgoing payments deliberately — and let vendors know when to expect them — instead of paying everything the day it arrives."
-        ctaLabel="Get set up"
-        ctaHref="/upgrade"
+        ctaLabel="Connect QuickBooks"
+        ctaHref="/settings/integrations"
       />
     );
   }
@@ -48,7 +51,24 @@ export default async function BillsPage() {
         </div>
       </FadeIn>
 
-      <FadeIn index={1}>
+      {!entitlements.apPush && (
+        <FadeIn index={1}>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/30 bg-brand-soft/25 px-5 py-4">
+            <p className="text-sm text-ink">
+              <span className="font-medium">A/P push notices are a paid feature.</span> Upgrade to
+              schedule payments and tell vendors when to expect them.
+            </p>
+            <Link
+              href="/upgrade"
+              className={cn(buttonVariants({ variant: 'brand', size: 'sm' }), 'font-mono')}
+            >
+              See plans
+            </Link>
+          </div>
+        </FadeIn>
+      )}
+
+      <FadeIn index={2}>
         <div className="mt-6 rounded-2xl border border-stroke bg-white p-6">
           <BillsTable
             bills={bills as BillRow[]}

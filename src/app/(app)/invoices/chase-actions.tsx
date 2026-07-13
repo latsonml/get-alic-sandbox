@@ -1,11 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { Lock } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface EnrollmentInfo {
   id: string;
@@ -19,13 +22,30 @@ export function ChaseActions({
   invoiceId,
   enrollment,
   disabled,
+  arChaseEnabled = true,
 }: {
   invoiceId: string;
   enrollment: EnrollmentInfo | null;
   disabled?: boolean;
+  /** When false (free tier), the start control becomes an upgrade prompt. */
+  arChaseEnabled?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+
+  // Free tier: chasing is the paid unlock — send the user to subscribe rather
+  // than firing a request the server will reject with feature_locked.
+  if (!arChaseEnabled && (!enrollment || ['completed', 'paid', 'cancelled'].includes(enrollment.status))) {
+    return (
+      <Link
+        href="/upgrade"
+        className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'gap-1.5')}
+        title="Automated chasing is a paid feature"
+      >
+        <Lock className="h-3.5 w-3.5" aria-hidden /> Turn on chasing
+      </Link>
+    );
+  }
 
   async function start() {
     setBusy(true);

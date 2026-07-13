@@ -121,7 +121,7 @@ export default async function DashboardPage() {
     await Promise.all([
       supabase
         .from('onboarding_state')
-        .select('answers, completed_at')
+        .select('completed_at')
         .eq('organization_id', org.id)
         .maybeSingle(),
       supabase
@@ -136,12 +136,8 @@ export default async function DashboardPage() {
         .eq('is_demo', false),
     ]);
 
-  const hasMcas = Boolean(
-    (onboarding?.answers as { mcaCount?: number } | null)?.mcaCount,
-  );
   const setupSteps = [
     { label: 'Tell us about your business', done: Boolean(onboarding?.completed_at), href: '/dashboard' },
-    { label: 'Choose a plan', done: entitlements.plan !== 'demo', href: '/upgrade' },
     {
       label: 'Connect bank accounts',
       done: (orgIntegrations ?? []).some((i) => i.provider === 'plaid'),
@@ -152,7 +148,9 @@ export default async function DashboardPage() {
       done: (orgIntegrations ?? []).some((i) => i.provider === 'quickbooks'),
       href: '/invoices',
     },
-    ...(hasMcas
+    // MCA reconciliation is a Pro+ unlock — only prompt the upload once the
+    // org actually has the entitlement.
+    ...(entitlements.mcaReconciliation
       ? [{ label: 'Upload your MCA contract', done: (realPositions ?? 0) > 0, href: '/advances' }]
       : []),
   ];
@@ -166,9 +164,9 @@ export default async function DashboardPage() {
       <EmptyState
         icon={Landmark}
         title="Connect a bank account to see your cash"
-        body="Alic builds your live position and forecast from your real transactions. Connect through Plaid to get started."
-        ctaLabel="Get set up"
-        ctaHref="/upgrade"
+        body="Alic builds your live position and forecast from your real transactions. Connect through Plaid to get started — it's free."
+        ctaLabel="Connect a bank"
+        ctaHref="/accounts"
       />
     );
   }

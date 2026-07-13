@@ -6,27 +6,27 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 
 export function BillingPanel({ plan, planLabel }: { plan: string; planLabel: string }) {
-  const isDemo = plan === 'demo';
+  const isFree = plan === 'free';
 
   return (
     <div>
       <p className="text-xs text-ink-muted">Current plan</p>
       <div className="mt-1 flex items-center gap-2">
         <p className="text-base font-semibold">{planLabel}</p>
-        <Badge variant={isDemo ? 'demo' : 'brand'} className="capitalize">
-          {isDemo ? 'Demo' : plan}
+        <Badge variant={isFree ? 'neutral' : 'brand'} className="capitalize">
+          {isFree ? 'Free' : plan}
         </Badge>
       </div>
       <p className="mt-2 text-sm text-ink-muted">
-        {isDemo
-          ? 'You’re in Demo Mode. Pick a plan to connect real accounts — access updates automatically moments after checkout.'
+        {isFree
+          ? 'You’re on the Free plan — live forecasting and your receivables are included. Upgrade to turn on automated chasing and more.'
           : 'Upgrades apply immediately through Stripe.'}
       </p>
       <Link
         href="/upgrade"
         className={cn(buttonVariants({ variant: 'brand', size: 'md' }), 'mt-5')}
       >
-        {isDemo ? 'Choose a plan' : 'Manage plan'}
+        {isFree ? 'See plans' : 'Manage plan'}
       </Link>
 
       <div className="mt-8 border-t border-stroke pt-6">

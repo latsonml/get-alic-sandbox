@@ -93,22 +93,22 @@ Normalized Postgres with RLS scoped to `organization_id`; multi-user orgs with r
 
 ## Feature 6 — Billing (Stripe)
 
-- **Starter $49/mo** ($490/yr): forecasting, A/R chase + A/P push, financing module.
+- **Free $0**: live cash flow forecasting + outstanding/overdue receivables (QuickBooks). Live integrations (Plaid, QuickBooks, Heron) connect for free — no card required. A/R chase and everything below are the paid unlocks. This is the default plan (no subscription row); resolves to `FREE_ENTITLEMENTS`.
+- **Starter $49/mo** ($490/yr): + A/R chase + A/P push, financing module.
 - **Pro $149/mo** ($1,490/yr): + MCA reconciliation (2 positions) + scenario modeling.
 - **Premium $249/mo** ($2,490/yr): + unlimited MCA positions.
-- **No free trial — payment before integrations** (Plaid/Heron carry real per-account cost). Pre-purchase = Demo Mode. Annual = 2 months free, monthly/annual toggle.
+- **No free trial for paid tiers.** Annual = 2 months free, monthly/annual toggle. "Turn on chasing" and other locked features route to `/upgrade`. Sample-vs-live data is a separate axis from billing — governed by `organizations.demo_mode` (Demo Mode), not the plan.
 - Stripe Checkout; Customer Portal for upgrades/downgrades/payment methods/cancel.
 - Webhook Edge Function: `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.payment_failed`, `invoice.paid` — `subscriptions` table is the source of truth.
 - **Centralized entitlements:** one module maps subscription state → `{ flags + limits }`. Every access decision resolves through it; recompute + persist on every Stripe webhook; `getEntitlements(orgId)` + client hook. Limits show upgrade prompts, never hard errors. Dunning: banner + 14-day grace → read-only with integrations paused.
 
 ## Feature 7 — Onboarding
 
-Multi-step wizard, progress in `onboarding_state`, resumable:
-1. You & your company (name, company, industry, revenue range, team size).
-2. Demo Mode first — dashboard seeded with badged sample data; persistent "Connect your real accounts" CTA.
-3. Questionnaire (4–6 questions: send invoices? MCAs — how many? model hiring? bank account count) → scored plan recommendation with a one-line "why"; user can pick differently.
-4. Stripe checkout — required before any live integration.
-5. Post-payment integration checklist (QuickBooks, Plaid) with status chips, required vs. optional, "skip for now"; persists on dashboard as "Finish setting up" card with progress ring. Demo data clears (one confirmation) as real data connects.
+Two-step wizard, progress in `onboarding_state`, resumable (the MCA questionnaire and plan-selection/pre-payment steps were removed — signup lands on the free tier):
+1. You & your company (name, company, industry).
+2. Connect accounts — Plaid (live forecast) + QuickBooks (receivables), or "skip for now — explore with sample data". No payment required; connecting is free. Persists on the dashboard as the "Finish setting up" card. Demo data clears (one confirmation) as real data connects.
+
+Upgrading to a paid tier happens later, in-app: the invoices/collections "Turn on chasing" CTA and locked feature pages route to `/upgrade` (Stripe Payment Links).
 6. If user has MCAs: prompt contract upload immediately — fastest path to the "aha" (extraction + first reconciliation preview).
 
 ## Dashboard & Design Requirements
@@ -149,7 +149,7 @@ Build entirely against sandbox/test modes (Plaid Sandbox, QBO sandbox, Stripe te
 
 ## Demo Mode
 
-Pre-purchase experience: signup lands in a dashboard seeded with a realistic fictional business (transactions, invoices, one MCA position, a shortfall scenario), all clearly badged (`is_demo`). Real integrations require an active subscription; demo data clears with one confirmation as real data connects.
+Signup lands in a dashboard seeded with a realistic fictional business (transactions, invoices, one MCA position, a shortfall scenario), all clearly badged (`is_demo`). Demo Mode is a *data* state (`organizations.demo_mode`), independent of the billing plan — free users can connect real integrations (no subscription needed); demo data clears with one confirmation as real data connects. The MCA sample position stays gated until the org upgrades to Pro.
 
 ## Testing
 
@@ -171,3 +171,5 @@ Pre-purchase experience: signup lands in a dashboard seeded with a realistic fic
 10. ✅ **Phase 10** — CSV exports, org profile + team management, System health failures view, loading/error states, failure notifications.
 
 **All phases complete.** Verification scripts in `scripts/` re-run the live end-to-end checks; `npm test` covers entitlements, both money engines, scenarios, alerts, chase, crypto.
+
+**Post-launch — Free tier.** Business model changed: cash flow forecasting + live receivables are now **free by default** (`FREE_ENTITLEMENTS`, `integrationsEnabled: true`), and **A/R chase is the first paid unlock** (Starter+). Onboarding dropped the MCA questionnaire and the plan-selection/pre-payment steps (now company → connect). "demo" was removed as a billing state — billing is `free|starter|pro|premium`, data mode is `organizations.demo_mode`. Migration `20260706000008_free_tier.sql`. Starter/Pro/Premium access unchanged.

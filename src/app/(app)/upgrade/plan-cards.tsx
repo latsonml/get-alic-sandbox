@@ -18,14 +18,23 @@ export interface PlanCardData {
   highlights: string[];
 }
 
+export interface FreePlanData {
+  name: string;
+  tagline: string;
+  highlights: string[];
+}
+
 export function PlanCards({
   plans,
+  freePlan,
   currentPlan,
   orgId,
   email,
   recommendedPlan,
 }: {
   plans: PlanCardData[];
+  /** optional Free-tier summary card rendered above the paid plans */
+  freePlan?: FreePlanData;
   currentPlan: string;
   orgId: string;
   email: string;
@@ -33,9 +42,36 @@ export function PlanCards({
   recommendedPlan?: PlanId;
 }) {
   const [interval, setInterval] = useState<'month' | 'year'>('month');
+  const onFree = currentPlan === 'free';
 
   return (
     <div>
+      {freePlan && (
+        <div
+          className={cn(
+            'mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-white p-6',
+            onFree ? 'border-brand' : 'border-stroke',
+          )}
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-semibold">{freePlan.name}</h3>
+              {onFree && <Badge variant="neutral">Current plan</Badge>}
+              <span className="money text-sm text-ink-muted">$0</span>
+            </div>
+            <p className="mt-1 text-sm text-ink-muted">{freePlan.tagline}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5">
+              {freePlan.highlights.map((h) => (
+                <li key={h} className="flex items-center gap-1.5 text-sm text-ink-muted">
+                  <Check className="h-4 w-4 shrink-0 text-brand" aria-hidden />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
       <div className="mb-8 flex items-center justify-center">
         <div className="inline-flex rounded-full border border-stroke bg-white p-1">
           {(['month', 'year'] as const).map((iv) => (

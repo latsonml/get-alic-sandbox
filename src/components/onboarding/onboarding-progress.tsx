@@ -39,7 +39,7 @@ export function OnboardingProgress({ currentStep, onNavigate }: OnboardingProgre
               aria-label={label}
               aria-valuenow={current ? index + 1 : completed ? 100 : 0}
               aria-valuemin={0}
-              aria-valuemax={4}
+              aria-valuemax={ONBOARDING_STEPS.length}
               className={cn(
                 'h-1 min-w-0 flex-1 rounded-full transition-colors duration-200 ease-out',
                 completed && 'bg-brand',
@@ -51,7 +51,7 @@ export function OnboardingProgress({ currentStep, onNavigate }: OnboardingProgre
         })}
       </div>
       <p className="mt-2 text-xs text-ink-muted">
-        Step {currentIndex + 1} of 4 · {STEP_LABELS[currentStep]}
+        Step {currentIndex + 1} of {ONBOARDING_STEPS.length} · {STEP_LABELS[currentStep]}
       </p>
     </div>
   );

@@ -128,12 +128,30 @@ export default async function InvoicesPage() {
         ))}
       </div>
 
-      <FadeIn index={3}>
+      {!entitlements.arChase && (
+        <FadeIn index={3}>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/30 bg-brand-soft/25 px-5 py-4">
+            <p className="text-sm text-ink">
+              <span className="font-medium">Chasing is a paid feature.</span> Turn it on to send
+              polite, escalating reminders automatically and get paid faster.
+            </p>
+            <Link
+              href="/upgrade"
+              className={cn(buttonVariants({ variant: 'brand', size: 'sm' }), 'font-mono')}
+            >
+              See plans
+            </Link>
+          </div>
+        </FadeIn>
+      )}
+
+      <FadeIn index={4}>
         <div className="mt-6 rounded-2xl border border-stroke bg-white p-6">
           <InvoicesTable
             invoices={invoices as InvoiceRow[]}
             enrollments={enrollmentByInvoice}
             readOnly={entitlements.readOnly}
+            arChaseEnabled={entitlements.arChase}
           />
         </div>
       </FadeIn>

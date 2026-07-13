@@ -53,10 +53,12 @@ export function InvoicesTable({
   invoices,
   enrollments,
   readOnly,
+  arChaseEnabled,
 }: {
   invoices: InvoiceRow[];
   enrollments: Record<string, EnrollmentRow>;
   readOnly: boolean;
+  arChaseEnabled: boolean;
 }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
@@ -146,6 +148,7 @@ export function InvoicesTable({
                       invoiceId={inv.id}
                       enrollment={enrollments[inv.id] ?? null}
                       disabled={readOnly}
+                      arChaseEnabled={arChaseEnabled}
                     />
                   ) : (
                     <span className="text-xs text-ink-muted">—</span>

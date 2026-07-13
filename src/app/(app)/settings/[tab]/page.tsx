@@ -45,7 +45,7 @@ export default async function SettingsTabPage({
     (integrations ?? []).find((i) => i.provider === provider);
 
   const planLabel =
-    entitlements.plan === 'demo' ? 'Demo Mode' : PLANS[entitlements.plan].name;
+    entitlements.plan === 'free' ? 'Free' : PLANS[entitlements.plan].name;
 
   return (
     <SettingsView

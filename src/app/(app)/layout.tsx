@@ -12,12 +12,14 @@ import { Topbar, type TopbarNotification } from '@/components/shell/topbar';
 function statusChip(state: string, demoMode: boolean) {
   if (state === 'grace') return { label: 'Payment issue — update billing', tone: 'warning' as const };
   if (state === 'readonly') return { label: 'Read-only — payment required', tone: 'danger' as const };
-  if (state === 'demo' || demoMode) return { label: 'Demo data', tone: 'demo' as const };
+  if (demoMode) return { label: 'Demo data', tone: 'demo' as const };
   return { label: 'Live · synced just now', tone: 'live' as const };
 }
 
-function Banner({ state }: { state: string }) {
-  if (state === 'demo') {
+function Banner({ state, demoMode }: { state: string; demoMode: boolean }) {
+  // Sample-data banner is keyed off the data mode (demo_mode), not the billing
+  // plan — a free org on live data shows no banner. Dunning states take priority.
+  if (demoMode && state !== 'grace' && state !== 'readonly') {
     return (
       <div className="border-b border-accent-pink/20 bg-accent-pink/8">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
@@ -26,7 +28,7 @@ function Banner({ state }: { state: string }) {
             business — everything here works exactly like the real thing.
           </p>
           <Link
-            href="/upgrade"
+            href="/settings/integrations"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline"
           >
             Connect your real accounts <ArrowRight className="h-3.5 w-3.5" />
@@ -80,9 +82,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           orgName={gate.orgName}
           industry={gate.industry}
           initialStep={gate.initialStep}
-          initialAnswers={gate.initialAnswers}
-          currentPlan={gate.currentPlan}
-          plans={gate.plans}
           connected={gate.connected}
           integrationsEnabled={gate.integrationsEnabled}
         />
@@ -111,7 +110,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         userEmail={user.email}
         notifications={(notifications ?? []) as TopbarNotification[]}
       />
-      <Banner state={entitlements.state} />
+      <Banner state={entitlements.state} demoMode={org.demoMode} />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-10">{children}</main>
     </div>
   );

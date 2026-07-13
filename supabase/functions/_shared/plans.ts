@@ -22,12 +22,12 @@ export const PLANS: Record<PlanId, PlanDef> = {
     name: 'Starter',
     monthlyPriceCents: 4900,
     annualPriceCents: 49000,
-    tagline: 'See your cash clearly and get paid faster.',
+    tagline: 'Get paid faster with automated chasing.',
     highlights: [
-      'Live cash forecasting from your bank data',
       'A/R chase sequences that collect for you',
       'A/P push sequences to time your outflows',
       'Financing options ranked by real cost',
+      'Everything in Free — live forecasting & receivables',
     ],
   },
   pro: {
@@ -58,3 +58,21 @@ export const PLANS: Record<PlanId, PlanDef> = {
 };
 
 export const PLAN_ORDER: PlanId[] = ['starter', 'pro', 'premium'];
+
+/**
+ * Display metadata for the Free tier. Free is not a `PlanId` (no Stripe price,
+ * no subscription row — feature access resolves to FREE_ENTITLEMENTS). This is
+ * presentation only, for the upgrade page's "Current plan" card.
+ */
+export const FREE_PLAN_DISPLAY = {
+  id: 'free' as const,
+  name: 'Free',
+  monthlyPriceCents: 0,
+  annualPriceCents: 0,
+  tagline: 'Know your runway, always — no card required.',
+  highlights: [
+    'Live cash flow forecasting from your bank data',
+    'Outstanding & overdue receivables from QuickBooks',
+    'Connect Plaid & QuickBooks free',
+  ],
+};

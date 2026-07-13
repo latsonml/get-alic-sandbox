@@ -31,17 +31,18 @@ export interface SubscriptionState {
 }
 
 /**
- * demo     — no paid subscription: full product visible with sample data,
- *            live integrations locked
+ * free     — no paid subscription: forecasting + live integrations available,
+ *            A/R chase and the paid modules locked. Sample-vs-live data is a
+ *            separate axis (organizations.demo_mode), not a billing state.
  * active   — paid and in good standing
  * grace    — payment failed, inside the grace window: features intact,
  *            dunning banner shown
  * readonly — grace expired: data visible, writes and integrations paused
  */
-export type AccessState = 'demo' | 'active' | 'grace' | 'readonly';
+export type AccessState = 'free' | 'active' | 'grace' | 'readonly';
 
 export interface Entitlements {
-  plan: PlanId | 'demo';
+  plan: PlanId | 'free';
   state: AccessState;
   /** feature flags */
   forecasting: boolean;
@@ -101,25 +102,27 @@ const PLAN_FEATURES: Record<PlanId, Omit<Entitlements, 'plan' | 'state' | 'readO
 };
 
 /**
- * Demo mode: the pre-purchase experience. The whole product is explorable
- * against sample data (one badged demo MCA position), but nothing that costs
- * money per account — Plaid, Heron, QBO, outbound email — can be connected.
+ * Free tier: the default, no-subscription plan. Cash flow forecasting is on by
+ * default and live integrations (Plaid, QuickBooks, Heron) can be connected for
+ * free — so a free user gets a real forecast and can see their outstanding /
+ * overdue receivables. A/R chase (and the A/P push, financing, scenarios, and
+ * MCA modules) are the paid unlocks, starting at Starter.
  */
-export const DEMO_ENTITLEMENTS: Entitlements = {
-  plan: 'demo',
-  state: 'demo',
+export const FREE_ENTITLEMENTS: Entitlements = {
+  plan: 'free',
+  state: 'free',
   forecasting: true,
-  arChase: true,
-  apPush: true,
-  financing: true,
-  scenarios: true,
-  mcaReconciliation: true,
-  mcaPositionsLimit: 1,
-  integrationsEnabled: false,
+  arChase: false,
+  apPush: false,
+  financing: false,
+  scenarios: false,
+  mcaReconciliation: false,
+  mcaPositionsLimit: 0,
+  integrationsEnabled: true,
   readOnly: false,
 };
 
-/** Statuses that grant no paid access at all → demo entitlements. */
+/** Statuses that grant no paid access at all → free entitlements. */
 const NO_ACCESS_STATUSES: SubscriptionStatus[] = [
   'canceled',
   'incomplete',
@@ -137,7 +140,7 @@ export function resolveEntitlements(
   now: Date = new Date(),
 ): Entitlements {
   if (!sub || !sub.plan || !sub.status || NO_ACCESS_STATUSES.includes(sub.status)) {
-    return { ...DEMO_ENTITLEMENTS };
+    return { ...FREE_ENTITLEMENTS };
   }
 
   const base = PLAN_FEATURES[sub.plan];
